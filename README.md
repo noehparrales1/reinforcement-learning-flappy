@@ -15,7 +15,7 @@ pip install -e .
 
 ## Evaluation
 
-Each training script should have a corresponding eval script
+Each training script should have a corresponding eval script. Change render mode to "human" to see the agent play live. Otherwise the script by default runs 100 episodes.
 
 
 ```bash
