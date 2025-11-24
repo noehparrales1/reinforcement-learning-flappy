@@ -10,8 +10,18 @@ micromamba activate flappyrl
 pip install -e .
 ```
 
-## Running RL Algorithms
+## Training
 
-TODO
-- TD Learning
-- ...
+
+## Evaluation
+
+Each training script should have a corresponding eval script
+
+
+```bash
+python3 scripts/random_eval.py --eval.render-mode none --eval.seed 10
+```
+
+```bash
+python3 scripts/tabular_eval.py --eval.render-mode none --eval.seed 10 --ckpt-dir runs/tabular_q/42
+```
