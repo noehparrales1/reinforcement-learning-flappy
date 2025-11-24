@@ -7,6 +7,12 @@ dependencies = [
     "flappy-bird-gymnasium",
     "numpy",
     "matplotlib",
+    "ipdb",
+    "ipython",
+    "tqdm",
+    "tensorboard",
+    "torch",
+    "tyro",
 ]
 
 [build-system]
