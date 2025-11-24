@@ -12,6 +12,9 @@ pip install -e .
 
 ## Training
 
+```bash
+python3 scripts/tabular_train.py
+```
 
 ## Evaluation
 

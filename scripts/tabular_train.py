@@ -12,14 +12,14 @@ import tyro
 class TabularQ:
     epsilon: float = 0.5
     epsilon_schedule_min: float = 0.01
-    epsilon_schedule_steps: int = 400_000
+    epsilon_schedule_steps: int = 2_500_000
     discount: float = 0.99
-    num_steps: int = 2_000_000
+    num_steps: int = 5_000_000
     seed: int = 42
     bin_count: int = 5
     # with default obs dims (12) and bin count 5, Q table takes up 4gb of disk space. Don't save too many!
-    lr: float = 1e-1
-    checkpoint_interval: int = 1_000_000
+    lr: float = 5e-2
+    checkpoint_interval: int = -1
 
     exp_dir: str = "runs/tabular_q"
     """directory to save checkpoints and logs"""
@@ -81,7 +81,7 @@ def train(cfg: TabularQ):
 
         # update q table
         # polyak update
-        new_q = (1 - cfg.lr) * q_table[discrete_obs][action] + cfg.lr * (reward + cfg.discount * np.max(q_table[tuple(process_obs(next_obs))]))
+        new_q = (1 - cfg.lr) * q_table[discrete_obs][action] + cfg.lr * (reward + cfg.discount * np.max(q_table[tuple(process_obs(next_obs, cfg.bin_count))]))
         q_table[discrete_obs][action] = new_q
 
 
@@ -90,7 +90,7 @@ def train(cfg: TabularQ):
 
         pbar.set_description(f"Episode {eps_count}, Return: {eps_return:.2f}")
         pbar.update(1)
-        if step % cfg.checkpoint_interval == 0 and step > 0:
+        if cfg.checkpoint_interval > 0 and step % cfg.checkpoint_interval == 0 and step > 0:
             save_checkpoint(step)
         if terminal or truncated:
             writer.add_scalar("train/return", eps_return, step)
