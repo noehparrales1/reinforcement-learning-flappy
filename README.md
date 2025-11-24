@@ -6,8 +6,8 @@ Members: Stone Tao, <TODO add your names>
 
 ```bash
 micromamba create -n "flappyrl"
-pip install -e .
 micromamba activate flappyrl
+pip install -e .
 ```
 
 ## Running RL Algorithms
