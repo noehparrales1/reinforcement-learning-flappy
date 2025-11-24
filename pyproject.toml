@@ -1,0 +1,10 @@
+[project]
+name = "flappyrl"
+version = "0.1.0"
+description = "CSE250A Final Project"
+requires-python = ">=3.8"
+
+[dependencies]
+flappy-bird-gym
+numpy
+matplotlib
