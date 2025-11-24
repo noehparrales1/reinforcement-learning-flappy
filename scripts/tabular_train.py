@@ -12,13 +12,13 @@ import tyro
 class TabularQ:
     epsilon: float = 0.5
     epsilon_schedule_min: float = 0.01
-    epsilon_schedule_steps: int = 2_500_000
+    epsilon_schedule_steps: int = 400_000
     discount: float = 0.99
-    num_steps: int = 5_000_000
+    num_steps: int = 2_000_000
     seed: int = 42
     bin_count: int = 5
     # with default obs dims (12) and bin count 5, Q table takes up 4gb of disk space. Don't save too many!
-    lr: float = 5e-2
+    lr: float = 1e-1
     checkpoint_interval: int = -1
 
     exp_dir: str = "runs/tabular_q"
