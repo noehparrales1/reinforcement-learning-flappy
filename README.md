@@ -16,6 +16,11 @@ pip install -e .
 python3 scripts/tabular_train.py
 ```
 
+Run 
+```bash
+tensorboard --logdir runs/
+```
+
 ## Evaluation
 
 Each training script should have a corresponding eval script. Change render mode to "human" to see the agent play live. Otherwise the script by default runs 100 episodes.
