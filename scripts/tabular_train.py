@@ -21,6 +21,8 @@ class TabularQ:
     # with default obs dims (12) and bin count 5, Q table takes up 4gb of disk space. Don't save too many!
     lr: float = 1e-1
     checkpoint_interval: int = -1
+    eval_interval: int = 50_000
+    num_eval_episodes: int = 10
 
     exp_dir: str = "runs/tabular_q"
     """directory to save checkpoints and logs"""
@@ -37,6 +39,8 @@ def train(cfg: TabularQ):
     random.seed(cfg.seed)
     # create env
     env = gym.make("FlappyBird-v0", render_mode="rgb_array", use_lidar=False)
+    eval_env = gym.make("FlappyBird-v0", render_mode="rgb_array", use_lidar=False)
+    eval_obs, _ = eval_env.reset()
     obs, _ = env.reset()
 
     # clear out old directory
@@ -102,6 +106,24 @@ def train(cfg: TabularQ):
         pbar.update(1)
         if cfg.checkpoint_interval > 0 and step % cfg.checkpoint_interval == 0 and step > 0:
             save_checkpoint(step)
+        if step % cfg.eval_interval == 0:
+            eval_metrics = {}
+            for _ in range(cfg.num_eval_episodes):
+                eval_obs, _ = eval_env.reset()
+                done = False
+                eval_return = 0
+                eval_len = 0
+                while not done:
+                    action = np.argmax(q_table[tuple(process_obs(eval_obs, cfg.bin_count))])
+                    eval_obs, reward, terminal, truncated, info = eval_env.step(action)
+                    done = terminal or truncated
+                    eval_return += reward
+                    eval_len += 1
+                eval_metrics["eval/return"] = eval_return
+                eval_metrics["eval/length"] = eval_len
+                eval_metrics["eval/score"] = info["score"]
+            log_metrics(step, eval_metrics)
+
         if terminal or truncated:
             log_metrics(step, {
                 "train/return": eps_return,
