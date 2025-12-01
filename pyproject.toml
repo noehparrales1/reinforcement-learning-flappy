@@ -13,6 +13,7 @@ dependencies = [
     "tensorboard",
     "torch",
     "tyro",
+    "wandb",
 ]
 
 [build-system]

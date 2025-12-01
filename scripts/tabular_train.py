@@ -8,13 +8,14 @@ from torch.utils.tensorboard import SummaryWriter
 import os
 import shutil
 import tyro
+import wandb
 @dataclass
 class TabularQ:
     epsilon: float = 0.5
     epsilon_schedule_min: float = 0.01
     epsilon_schedule_steps: int = 400_000
     discount: float = 0.99
-    num_steps: int = 2_000_000
+    num_steps: int = 1_000_000
     seed: int = 42
     bin_count: int = 5
     # with default obs dims (12) and bin count 5, Q table takes up 4gb of disk space. Don't save too many!
@@ -23,7 +24,10 @@ class TabularQ:
 
     exp_dir: str = "runs/tabular_q"
     """directory to save checkpoints and logs"""
-
+    wandb_project: str = "flappyrl"
+    """wandb project to use"""
+    wandb_entity: str = "stonet2000"
+    """wandb entity to use"""
 def epsilon_schedule(init_epsilon, step: int, total: int, min_epsilon: float = 0.01):
     # set total to when we want agent to start to be greedy
     return max(min_epsilon, init_epsilon - (init_epsilon) * (step / total))
@@ -40,11 +44,17 @@ def train(cfg: TabularQ):
         shutil.rmtree(os.path.join(cfg.exp_dir, f"{cfg.seed}"), ignore_errors=True)
     os.makedirs(os.path.join(cfg.exp_dir, f"{cfg.seed}"), exist_ok=True)
     writer = SummaryWriter(log_dir=os.path.join(cfg.exp_dir, f"{cfg.seed}"))
+    wandb.init(project=cfg.wandb_project, entity=cfg.wandb_entity, name=f"tabular_q_{cfg.seed}")
+    wandb.config.update(cfg)
+    def log_metrics(step: int, metrics):
+        wandb.log({**metrics, "step": step})
+        for k, v in metrics.items():
+            writer.add_scalar(k, v, step)
     print("Saving training data to", os.path.join(cfg.exp_dir, f"{cfg.seed}"))
     
     def save_checkpoint(step: int):
         np.save(os.path.join(cfg.exp_dir, f"{cfg.seed}", f"q_table_{step}.npy"), q_table)
-
+        wandb.save(os.path.join(cfg.exp_dir, f"{cfg.seed}", f"q_table_{step}.npy"))
     # create q table for discretized observation space version
     # obs ranges from -1 to 1 for each dimension
     # full table just to hold the obs data would be [bin_count] * obs_dim
@@ -93,10 +103,12 @@ def train(cfg: TabularQ):
         if cfg.checkpoint_interval > 0 and step % cfg.checkpoint_interval == 0 and step > 0:
             save_checkpoint(step)
         if terminal or truncated:
-            writer.add_scalar("train/return", eps_return, step)
-            writer.add_scalar("train/epsilon", epsilon, step)
-            writer.add_scalar("train/length", eps_len, step)
-            writer.add_scalar("train/score", info["score"], step)
+            log_metrics(step, {
+                "train/return": eps_return,
+                "train/epsilon": epsilon,
+                "train/length": eps_len,
+                "train/score": info["score"],
+            })
             eps_return = 0
             eps_len = 0
             eps_count += 1
