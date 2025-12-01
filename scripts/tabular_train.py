@@ -107,7 +107,11 @@ def train(cfg: TabularQ):
         if cfg.checkpoint_interval > 0 and step % cfg.checkpoint_interval == 0 and step > 0:
             save_checkpoint(step)
         if step % cfg.eval_interval == 0:
-            eval_metrics = {}
+            eval_metrics = {
+                "eval/return": 0,
+                "eval/length": 0,
+                "eval/score": 0,
+            }
             for _ in range(cfg.num_eval_episodes):
                 eval_obs, _ = eval_env.reset()
                 done = False
@@ -119,9 +123,12 @@ def train(cfg: TabularQ):
                     done = terminal or truncated
                     eval_return += reward
                     eval_len += 1
-                eval_metrics["eval/return"] = eval_return
-                eval_metrics["eval/length"] = eval_len
-                eval_metrics["eval/score"] = info["score"]
+                eval_metrics["eval/return"] += eval_return
+                eval_metrics["eval/length"] += eval_len
+                eval_metrics["eval/score"] += info["score"]
+            eval_metrics["eval/return"] /= cfg.num_eval_episodes
+            eval_metrics["eval/length"] /= cfg.num_eval_episodes
+            eval_metrics["eval/score"] /= cfg.num_eval_episodes
             log_metrics(step, eval_metrics)
 
         if terminal or truncated:
