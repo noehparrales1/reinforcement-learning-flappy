@@ -21,3 +21,4 @@ class Config:
     max_eval_steps: int        = 100000
     wandb_project: str         = "flappyrl"
     wandb_entity: str          = "vanshraisaini-uc-san-diego"
+    algo_label: str            = "DQN"
