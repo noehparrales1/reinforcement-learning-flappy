@@ -10,7 +10,7 @@ micromamba activate flappyrl
 pip install -e .
 ```
 
-## Training
+## Q Learning Agent Training
 
 ```bash
 python3 scripts/tabular_train.py --wandb-entity <your_username>
@@ -21,7 +21,7 @@ Run
 tensorboard --logdir runs/
 ```
 
-## Evaluation
+## Q Learning Agent Evaluation
 
 Each training script should have a corresponding eval script. Change render mode to "human" to see the agent play live. Otherwise the script by default runs 100 episodes.
 
@@ -32,4 +32,22 @@ python3 scripts/random_eval.py --eval.render-mode none --eval.seed 10
 
 ```bash
 python3 scripts/tabular_eval.py --eval.render-mode none --eval.seed 10 --ckpt-dir runs/tabular_q/42
+```
+
+## Deep Q Learning Agent Training
+
+```bash
+python3 dqn/agent.py --train
+```
+
+## Deep Q Learning Agent Evaluation
+
+```bash
+python3 dqn/agent.py --seed <seed used during training> --eval_model "<.pth file of the model>"
+```
+
+Use no argument for default values:
+
+```bash
+python3 src/agent.py
 ```
