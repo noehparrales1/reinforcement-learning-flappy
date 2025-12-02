@@ -24,11 +24,13 @@ class TabularQ:
     eval_interval: int = 50_000
     num_eval_episodes: int = 10
 
+    algo_label: str = "Tabular"
+
     exp_dir: str = "runs/tabular_q"
     """directory to save checkpoints and logs"""
     wandb_project: str = "flappyrl"
     """wandb project to use"""
-    wandb_entity: str = "stonet2000"
+    wandb_entity: str = "vanshraisaini-uc-san-diego"
     """wandb entity to use"""
 def epsilon_schedule(init_epsilon, step: int, total: int, min_epsilon: float = 0.01):
     # set total to when we want agent to start to be greedy

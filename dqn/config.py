@@ -19,3 +19,4 @@ class Config:
     eval_interval: int         = 10_000
     num_eval_episodes: int     = 10
     max_eval_steps: int        = 100000
+    algo_label: str            = "DQN"
