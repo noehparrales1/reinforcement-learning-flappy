@@ -19,3 +19,5 @@ class Config:
     eval_interval: int         = 10_000
     num_eval_episodes: int     = 10
     max_eval_steps: int        = 100000
+    wandb_project: str         = "flappyrl"
+    wandb_entity: str          = "vanshraisaini-uc-san-diego"

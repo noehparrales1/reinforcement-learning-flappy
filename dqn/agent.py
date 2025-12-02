@@ -51,11 +51,8 @@ class Agent:
         self.eval_interval       = config.eval_interval
         self.num_eval_episodes   = config.num_eval_episodes
         self.max_eval_steps      = config.max_eval_steps
-
-        self.wandb_project: str = "flappyrl"
-        """wandb project to use"""
-        self.wandb_entity: str = "vanshraisaini-uc-san-diego"
-        """wandb entity to use"""
+        self.wandb_project       = config.wandb_project
+        self.wandb_entity        = config.wandb_entity
 
         # TensorBoard writer
         self.writer = SummaryWriter()
